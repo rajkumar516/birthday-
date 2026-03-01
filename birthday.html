@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday Chetna ✨</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --beat-scale: 1;
+      --beat-glow: 10px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at center, #2a0845 0%, #090213 100%);
+      overflow: hidden;
+      color: white;
+      perspective: 1000px; /* For 3D effect */
+    }
+
+    /* Background floating particles */
+    .bg-particles {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-image: radial-gradient(rgba(255, 105, 180, 0.2) 2px, transparent 2px);
+      background-size: 50px 50px;
+      z-index: -2;
+      opacity: 0.3;
+    }
+
+    /* The glowing aura that pulses with the beat */
+    .beat-aura {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(var(--beat-scale));
+      width: 320px; height: 450px;
+      background: linear-gradient(45deg, #ff007f, #9370db);
+      border-radius: 24px;
+      filter: blur(var(--beat-glow));
+      z-index: -1;
+      transition: transform 0.05s ease-out, filter 0.05s ease-out;
+      opacity: 0.6;
+    }
+
+    /* Glassmorphism 3D Card */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+      transform-style: preserve-3d;
+      transition: transform 0.1s ease;
+      will-change: transform;
+    }
+
+    /* 3D Inner Elements */
+    .glass-card > * {
+      transform: translateZ(40px); /* Pops the text out of the card */
+    }
+
+    h1 {
+      font-family: 'Dancing Script', cursive;
+      text-shadow: 0 0 15px rgba(255, 105, 180, 0.8);
+    }
+
+    #start-screen {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: #090213;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+      transition: opacity 1s ease;
+    }
+
+    .btn-magic {
+      background: linear-gradient(45deg, #ff007f, #9370db);
+      background-size: 200% auto;
+      animation: gradientPulse 3s infinite alternate;
+      border: none;
+    }
+
+    @keyframes gradientPulse {
+      0% { background-position: 0% 50%; box-shadow: 0 0 10px #ff007f; }
+      100% { background-position: 100% 50%; box-shadow: 0 0 25px #9370db; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center px-4">
+
+  <audio id="bg-music" src="apna-banale.mp3" preload="auto" loop></audio>
+
+  <div id="start-screen">
+    <h2 class="text-3xl font-bold text-pink-400 mb-4 tracking-wider text-center px-4">A Special Surprise Awaits...</h2>
+    <p class="text-gray-300 mb-8 text-center">Turn up your volume & tap the button 🔊</p>
+    <button onclick="startMagic()" class="btn-magic text-white px-8 py-4 rounded-full text-lg font-bold shadow-2xl hover:scale-110 transition-transform">
+      Open Gift 🎁
+    </button>
+  </div>
+
+  <div class="bg-particles"></div>
+  
+  <div class="beat-aura" id="aura"></div>
+
+  <div class="glass-card rounded-3xl p-8 sm:p-10 max-w-md w-full text-center relative hidden opacity-0" id="main-card">
+    
+    <h1 class="text-5xl sm:text-6xl font-extrabold text-white mb-2">Chetna</h1>
+    <h2 class="text-xl sm:text-2xl font-semibold text-pink-300 mb-6">Happy Birthday! 🎂</h2>
+    
+    <p class="text-sm sm:text-base text-gray-200 mb-6 leading-relaxed text-justify">
+      From discovering our random similarities to sharing late-night talks, you've become a comfort zone I never knew I needed. You're truly an <span class="text-pink-400 font-bold">'antique piece'</span>. 
+      <br><br>
+      Here is to your big dreams (Future Doctor 🩺), your happiness, and the pure loyalty that connects us. ✨
+    </p>
+
+    <button onclick="celebrate()" class="btn-magic w-full text-white px-6 py-3 rounded-xl font-bold shadow-xl transition-all transform hover:scale-105 active:scale-95">
+      Touch For Magic ✨
+    </button>
+
+    <p id="surprise" class="mt-6 text-lg sm:text-xl font-semibold text-purple-300 hidden">
+      You are my favorite habit. Keep smiling always! ❤️
+    </p>
+  </div>
+
+  <script>
+    const startScreen = document.getElementById('start-screen');
+    const mainCard = document.getElementById('main-card');
+    const audio = document.getElementById('bg-music');
+    let isPlaying = false;
+
+    // --- 1. Start Magic & Web Audio API (Beat Sync) ---
+    function startMagic() {
+      // Hide start screen and show card
+      startScreen.style.opacity = '0';
+      setTimeout(() => {
+        startScreen.style.display = 'none';
+        mainCard.classList.remove('hidden');
+        setTimeout(() => mainCard.style.opacity = '1', 100); // Fade in
+      }, 1000);
+
+      // Play Audio & Setup Beat Detection
+      if (!isPlaying) {
+        audio.play().then(() => {
+          isPlaying = true;
+          setupAudioVisualizer();
+        }).catch(e => console.log("Audio playback failed:", e));
+      }
+    }
+
+    // Connect audio to frequencies to pulse the background
+    function setupAudioVisualizer() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const analyser = audioCtx.createAnalyser();
+        const source = audioCtx.createMediaElementSource(audio);
+        source.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        
+        analyser.fftSize = 256;
+        const bufferLength = analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+
+        function renderFrame() {
+          requestAnimationFrame(renderFrame);
+          analyser.getByteFrequencyData(dataArray);
+          
+          // Get bass frequencies (lower end of array)
+          let bassSum = 0;
+          for(let i = 0; i < 10; i++) {
+            bassSum += dataArray[i];
+          }
+          let avgBass = bassSum / 10;
+          
+          // Map bass (0-255) to scale (1 to 1.15) and blur
+          let scale = 1 + (avgBass / 255) * 0.15;
+          let glow = 15 + (avgBass / 255) * 40;
+
+          document.documentElement.style.setProperty('--beat-scale', scale);
+          document.documentElement.style.setProperty('--beat-glow', glow + 'px');
+        }
+        renderFrame();
+      } catch (error) {
+        // Fallback pulse animation if browser blocks AudioContext
+        console.log("Audio visualizer fallback applied.");
+        setInterval(() => {
+          document.documentElement.style.setProperty('--beat-scale', 1.05 + Math.random() * 0.05);
+        }, 500);
+      }
+    }
+
+    // --- 2. Confetti Magic ---
+    function celebrate() {
+      const surpriseTxt = document.getElementById('surprise');
+      surpriseTxt.classList.remove('hidden');
+      surpriseTxt.style.animation = "gradientPulse 2s infinite";
+
+      // Golden & Pink Confetti Blast
+      const duration = 3000;
+      const end = Date.now() + duration;
+
+      (function frame() {
+        confetti({
+          particleCount: 5,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 },
+          colors: ['#ff007f', '#9370db', '#ffd700']
+        });
+        confetti({
+          particleCount: 5,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 },
+          colors: ['#ff007f', '#9370db', '#ffd700']
+        });
+
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        }
+      }());
+    }
+
+    // --- 3. 3D Tilt Effect (Mouse & Touch) ---
+    document.addEventListener('mousemove', (e) => {
+      if(mainCard.style.opacity === '1') {
+        let xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+        let yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+        mainCard.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+      }
+    });
+
+    document.addEventListener('touchmove', (e) => {
+      if(mainCard.style.opacity === '1') {
+        let touch = e.touches[0];
+        let xAxis = (window.innerWidth / 2 - touch.clientX) / 30;
+        let yAxis = (window.innerHeight / 2 - touch.clientY) / 30;
+        mainCard.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+      }
+    });
+
+    // Reset 3D effect on leave
+    document.addEventListener('mouseleave', () => {
+      mainCard.style.transform = `rotateY(0deg) rotateX(0deg)`;
+    });
+    document.addEventListener('touchend', () => {
+      mainCard.style.transform = `rotateY(0deg) rotateX(0deg)`;
+    });
+
+  </script>
+</body>
+</html>
